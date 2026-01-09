@@ -1,0 +1,518 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="UTF-8" />
+    <title>No Jardim - Controle Mensal de Horas</title>
+
+    <style>
+      * {
+        box-sizing: border-box;
+        font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI",
+          sans-serif;
+      }
+
+      body {
+        margin: 0;
+        padding: 24px;
+        background: #f4f6fb;
+        display: flex;
+        justify-content: center;
+      }
+
+      .app {
+        width: 100%;
+        max-width: 1100px;
+      }
+
+      .topbar {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 18px;
+      }
+
+      .logo {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+      }
+      img {
+        width: 100px;
+      }
+
+      .logo-mark {
+        width: 34px;
+        height: 34px;
+        border-radius: 999px;
+        background: radial-gradient(circle at 30% 20%, #facc15, #22c55e);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        box-shadow: 0 4px 10px rgba(15, 23, 42, 0.35);
+        color: #0f172a;
+        font-weight: 800;
+        font-size: 16px;
+      }
+
+      .logo-text-main {
+        font-size: 16px;
+        letter-spacing: 0.2em;
+        text-transform: uppercase;
+        color: #111827;
+      }
+
+      .btn-primary {
+        padding: 8px 16px;
+        border-radius: 999px;
+        border: none;
+        background: #2563eb;
+        color: #fff;
+        font-weight: 600;
+        cursor: pointer;
+      }
+
+      .card {
+        background: #fff;
+        border-radius: 12px;
+        box-shadow: 0 10px 25px rgba(15, 23, 42, 0.08);
+        padding: 20px;
+      }
+
+      table {
+        width: 100%;
+        border-collapse: collapse;
+        margin-top: 10px;
+        font-size: 13px;
+      }
+
+      th,
+      td {
+        padding: 6px;
+        border-bottom: 1px solid #e5e7eb;
+        text-align: center;
+      }
+
+      th {
+        background: #f3f4f6;
+        font-size: 12px;
+      }
+
+      .day-label {
+        text-align: left;
+        font-weight: 600;
+      }
+
+      .tfoot-row td {
+        font-weight: 700;
+        background: #eef2ff;
+      }
+
+      .row {
+        display: flex;
+        gap: 12px;
+        flex-wrap: wrap;
+        margin-bottom: 10px;
+      }
+
+      .field {
+        display: flex;
+        flex-direction: column;
+        gap: 4px;
+      }
+
+      input {
+        padding: 6px;
+        border-radius: 6px;
+        border: 1px solid #d1d5db;
+      }
+
+      .buttons-row {
+        margin-top: 14px;
+        display: flex;
+        gap: 10px;
+        justify-content: flex-end;
+      }
+
+      .btn-secondary {
+        padding: 7px 14px;
+        border-radius: 999px;
+        border: 1px solid #d1d5db;
+        background: #fff;
+        cursor: pointer;
+      }
+
+      @media print {
+        .no-print {
+          display: none !important;
+        }
+      }
+      /* ================= RELATÓRIO LIMPO PARA IMPRESSÃO ================= */
+      .print-title {
+        display: none;
+      }
+
+      @media print {
+        /* Remove tudo por padrão */
+        body * {
+          visibility: hidden;
+        }
+
+        /* Mostra apenas título e tabela */
+        .print-title,
+        .print-title *,
+        table,
+        table * {
+          visibility: visible;
+        }
+
+        /* Posicionamento correto */
+        .print-title {
+          display: block;
+          text-align: center;
+          margin-bottom: 8px;
+        }
+
+        .print-title h1 {
+          font-size: 18px;
+          margin: 0;
+          letter-spacing: 2px;
+        }
+
+        .print-title h2 {
+          font-size: 13px;
+          margin: 2px 0 4px;
+          font-weight: normal;
+        }
+
+        #printMesRef {
+          font-size: 11px;
+          margin-bottom: 6px;
+        }
+
+        table {
+          width: 100%;
+          border-collapse: collapse;
+          font-size: 11px;
+          position: absolute;
+          left: 0;
+          top: 70px;
+        }
+
+        th,
+        td {
+          border: 1px solid #000;
+          padding: 4px;
+          text-align: center;
+        }
+
+        th {
+          background: #f0f0f0 !important;
+          font-weight: bold;
+        }
+
+        .tfoot-row td {
+          font-weight: bold;
+          background: #e5e5e5 !important;
+        }
+
+        /* Remove inputs visualmente */
+        input {
+          border: none;
+          background: transparent;
+          padding: 0;
+          font-size: 11px;
+          text-align: center;
+          pointer-events: none;
+        }
+
+        /* Esconde completamente inputs vazios (::--) */
+        input[value=""] {
+          color: transparent;
+        }
+      }
+    </style>
+  </head>
+
+  <body>
+    <div class="app">
+      <div class="topbar">
+        <div class="logo">
+          <img src="img/ejfartes.png" alt="" />
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>Controle Mensal de Horas</h2>
+
+        <div class="row">
+          <div class="field">
+            <label>Funcionário</label>
+            <input type="text" id="nome" />
+          </div>
+
+          <div class="field">
+            <label>Valor da Hora (R$)</label>
+            <input type="text" id="valorHora" />
+          </div>
+
+          <div class="field">
+            <label>Mês</label>
+            <input type="month" id="mesReferencia" />
+          </div>
+        </div>
+        <!-- TÍTULO EXCLUSIVO DO RELATÓRIO -->
+        <!-- <div class="print-title">
+          <h1>NO JARDIM</h1>
+          <h2>Controle Mensal de Horas</h2>
+          <div id="printMesRef"></div>
+        </div> -->
+        <table id="tabela">
+          <thead>
+            <tr>
+              <th>Dia</th>
+              <th>Início</th>
+              <th>Início intervalo</th>
+              <th>Fim intervalo</th>
+              <th>Fim</th>
+              <th>Total (h)</th>
+            </tr>
+          </thead>
+          <tbody></tbody>
+          <tfoot>
+            <tr class="tfoot-row">
+              <td colspan="5" style="text-align: right">Total de horas:</td>
+              <td id="totalHoras">0.00</td>
+            </tr>
+            <tr class="tfoot-row">
+              <td colspan="5" style="text-align: right">
+                Valor a receber (R$):
+              </td>
+              <td id="totalPagamento">0,00</td>
+            </tr>
+          </tfoot>
+        </table>
+
+        <!-- <div
+          id="resumoPagamento"
+          style="margin-top: 10px; font-weight: 600"
+        ></div> -->
+
+        <div class="buttons-row no-print">
+          <button class="btn-secondary" onclick="window.print()">
+            Imprimir
+          </button>
+          <button class="btn-primary" onclick="calcular()">Calcular</button>
+        </div>
+      </div>
+    </div>
+
+    <script>
+      /* =====================================================
+   CONFIGURAÇÃO
+===================================================== */
+      const STORAGE_KEY = "controle_horas_mensal";
+
+      /* =====================================================
+   ELEMENTOS
+===================================================== */
+      const tbody = document.querySelector("#tabela tbody");
+      const totalHorasEl = document.getElementById("totalHoras");
+      const totalPagamentoEl = document.getElementById("totalPagamento");
+      const resumoPagamentoEl = document.getElementById("resumoPagamento");
+
+      const nome = document.getElementById("nome");
+      const valorHoraInput = document.getElementById("valorHora");
+      const mesReferencia = document.getElementById("mesReferencia");
+
+      /* =====================================================
+   UTILITÁRIOS
+===================================================== */
+      function horaParaMinutos(h) {
+        if (!h) return null;
+        const [hh, mm] = h.split(":").map(Number);
+        return hh * 60 + mm;
+      }
+
+      function parseValorHora(v) {
+        if (!v) return NaN;
+        return parseFloat(v.replace(",", "."));
+      }
+
+      /* =====================================================
+   GERAR DIAS (NÃO CALCULA, NÃO SALVA)
+===================================================== */
+      mesReferencia.addEventListener("change", () => {
+        gerarDias();
+        restaurarDias();
+      });
+
+      function gerarDias() {
+        tbody.innerHTML = "";
+        const mes = mesReferencia.value;
+        if (!mes) return;
+
+        const [ano, m] = mes.split("-");
+        const dias = new Date(ano, m, 0).getDate();
+
+        for (let d = 1; d <= dias; d++) {
+          const tr = document.createElement("tr");
+          tr.innerHTML = `
+      <td class="day-label">${d}</td>
+      <td><input type="time" id="i-${d}"></td>
+      <td><input type="time" id="ii-${d}"></td>
+      <td><input type="time" id="fi-${d}"></td>
+      <td><input type="time" id="f-${d}"></td>
+      <td id="t-${d}">0.00</td>
+    `;
+          tbody.appendChild(tr);
+        }
+      }
+
+      /* =====================================================
+   CÁLCULO (SOMENTE NO BOTÃO)
+===================================================== */
+      function calcular() {
+        if (!tbody.children.length) {
+          alert("Selecione o mês antes de calcular.");
+          return;
+        }
+
+        const mes = mesReferencia.value;
+        if (!mes) return;
+
+        const [ano, m] = mes.split("-");
+        const dias = new Date(ano, m, 0).getDate();
+
+        let totalMes = 0;
+        const diasData = [];
+
+        for (let d = 1; d <= dias; d++) {
+          const iniEl = document.getElementById(`i-${d}`);
+          const iiEl = document.getElementById(`ii-${d}`);
+          const fiEl = document.getElementById(`fi-${d}`);
+          const fEl = document.getElementById(`f-${d}`);
+
+          const ini = horaParaMinutos(iniEl.value);
+          const fim = horaParaMinutos(fEl.value);
+          const ii = horaParaMinutos(iiEl.value);
+          const fi = horaParaMinutos(fiEl.value);
+
+          let totalDia = 0;
+
+          if (ini !== null && fim !== null) {
+            let fimCalc = fim < ini ? fim + 1440 : fim;
+
+            let intervalo = 0;
+            if (ii !== null && fi !== null) {
+              let fiCalc = fi < ii ? fi + 1440 : fi;
+              intervalo = fiCalc - ii;
+            }
+
+            totalDia = (fimCalc - ini - intervalo) / 60;
+            if (totalDia < 0) totalDia = 0;
+          }
+
+          document.getElementById(`t-${d}`).textContent = totalDia.toFixed(2);
+          totalMes += totalDia;
+
+          diasData.push({
+            inicio: iniEl.value,
+            inicioInt: iiEl.value,
+            fimInt: fiEl.value,
+            fim: fEl.value,
+            totalDia: totalDia.toFixed(2),
+          });
+        }
+
+        totalHorasEl.textContent = totalMes.toFixed(2);
+
+        const valorHora = parseValorHora(valorHoraInput.value);
+        let valorReceber = 0;
+
+        if (!isNaN(valorHora) && valorHora > 0) {
+          valorReceber = totalMes * valorHora;
+          totalPagamentoEl.textContent = valorReceber
+            .toFixed(2)
+            .replace(".", ",");
+        } else {
+          totalPagamentoEl.textContent = "0,00";
+        }
+
+        resumoPagamentoEl.innerHTML = `
+    Total no mês: <strong>${totalMes.toFixed(2)} h</strong><br>
+    Valor a receber: <strong>R$ ${valorReceber
+      .toFixed(2)
+      .replace(".", ",")}</strong>
+  `;
+
+        salvarEstado(diasData, totalMes, valorReceber);
+      }
+
+      /* =====================================================
+   LOCALSTORAGE
+===================================================== */
+      function salvarEstado(dias, totalHoras, valorReceber) {
+        if (!dias.length) return;
+
+        const data = {
+          nome: nome.value,
+          valorHora: valorHoraInput.value,
+          mes: mesReferencia.value,
+          dias,
+          totalHoras,
+          valorReceber,
+        };
+
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+      }
+
+      function restaurarDias() {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return;
+
+        const data = JSON.parse(raw);
+
+        if (!Array.isArray(data.dias)) return;
+
+        data.dias.forEach((d, i) => {
+          const dia = i + 1;
+          document.getElementById(`i-${dia}`).value = d.inicio || "";
+          document.getElementById(`ii-${dia}`).value = d.inicioInt || "";
+          document.getElementById(`fi-${dia}`).value = d.fimInt || "";
+          document.getElementById(`f-${dia}`).value = d.fim || "";
+          document.getElementById(`t-${dia}`).textContent =
+            d.totalDia || "0.00";
+        });
+
+        totalHorasEl.textContent = (data.totalHoras ?? 0).toFixed(2);
+        totalPagamentoEl.textContent = (data.valorReceber ?? 0)
+          .toFixed(2)
+          .replace(".", ",");
+
+        resumoPagamentoEl.innerHTML = `
+    Total no mês: <strong>${(data.totalHoras ?? 0).toFixed(2)} h</strong><br>
+    Valor a receber: <strong>R$ ${(data.valorReceber ?? 0)
+      .toFixed(2)
+      .replace(".", ",")}</strong>
+  `;
+      }
+
+      /* =====================================================
+   INICIALIZAÇÃO
+===================================================== */
+      window.addEventListener("load", () => {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return;
+
+        const data = JSON.parse(raw);
+
+        nome.value = data.nome || "";
+        valorHoraInput.value = data.valorHora || "";
+        mesReferencia.value = data.mes || "";
+
+        gerarDias();
+        restaurarDias();
+      });
+    </script>
+  </body>
+</html>
